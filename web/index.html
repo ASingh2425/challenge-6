@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore an interactive city and build a practical plan for a smog day.">
+<title>Smogwise — Air &amp; daily routines</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="masthead">
+  <a class="brand" href="/" aria-label="Smogwise home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Smogwise</a>
+  <nav aria-label="Page sections"><a href="#city-view" aria-current="location">City view</a><a href="#outlook">Air outlook</a><a href="#planner">Daily plan</a><a href="#travel-comparison">Travel</a><a href="#indoor-room">Indoor</a><a href="#community">Community</a><a href="#sources">Sources</a></nav>
+  <a href="#planner" class="mast-action">Build a plan <span aria-hidden="true">→</span></a>
+</header>
+<main id="main">
+<section id="walkthrough" class="walkthrough" aria-labelledby="walkthrough-title" hidden>
+  <div class="walkthrough-head">
+    <h2 id="walkthrough-title">School pickup demo</h2>
+    <p id="walkthrough-position"></p>
+    <a href="/" class="walkthrough-exit">Exit demo</a>
+  </div>
+  <div id="walkthrough-steps" class="walkthrough-steps" role="group" aria-label="Demo steps"></div>
+  <div class="walkthrough-footer">
+    <p id="walkthrough-description" role="status" aria-atomic="true"></p>
+    <div class="walkthrough-controls">
+      <button type="button" id="walkthrough-back" class="secondary">Back</button>
+      <button type="button" id="walkthrough-next" class="secondary">Next step <span aria-hidden="true">→</span></button>
+      <button type="button" id="walkthrough-retry" class="secondary" hidden>Retry step</button>
+    </div>
+  </div>
+</section>
+<section id="city-view" aria-labelledby="city-title">
+  <div class="page-title"><h1 id="city-title">The air outside<span>.</span></h1><div class="page-title-aside"><p>See how your plans change on a smog day.</p><a href="/?demo=pickup" id="launch-walkthrough" target="_blank" rel="noopener">Open guided demo <span aria-hidden="true">↗</span></a></div></div>
+  <section class="scenario-deck" aria-labelledby="scenario-heading">
+    <h2 id="scenario-heading">Try a scenario</h2>
+    <div class="scenario-options" role="group" aria-label="Example routines">
+      <button type="button" data-scenario="pickup" aria-pressed="false">School pickup</button>
+      <button type="button" data-scenario="sports" aria-pressed="false">School sports day</button>
+      <button type="button" data-scenario="commute" aria-pressed="false">Essential commute</button>
+    </div>
+  </section>
+  <div class="scenario-context" id="scenario-context" hidden>
+    <p id="scenario-detail"></p>
+    <button type="button" id="scenario-change" aria-pressed="false"></button>
+  </div>
+  <p id="scenario-result" class="scenario-result" role="status" aria-atomic="true" hidden></p>
+  <div id="observatory" class="observatory" data-level="severe">
+    <div id="scene" class="scene" aria-hidden="true"><div class="fallback-map"></div></div>
+    <div class="map-mast"><p class="map-label"><span></span> Neighbourhood model</p><p>Illustrative scene · no street-level measurements</p></div>
+    <div class="air" id="air" aria-live="polite"></div>
+    <div id="map-pins" class="map-pins" aria-hidden="true">
+      <span data-pin="exposure">Activity</span><span data-pin="travel">Pickup</span><span data-pin="indoor">Home</span>
+    </div>
+    <div class="scene-lower">
+      <div class="scene-readout">
+        <p id="lens-label" class="scene-key">Activity / Your plan</p>
+        <p id="lens-detail">Build a plan to see changes in the city model.</p>
+      </div>
+      <div class="map-controls" id="map-controls">
+        <div class="view-switch" role="group" aria-label="Compare routines">
+          <button type="button" data-view="before" aria-pressed="false">Before</button>
+          <button type="button" data-view="plan" aria-pressed="true">Your plan</button>
+        </div>
+        <div class="view-switch lens-switch" role="group" aria-label="Explore the city">
+          <button type="button" data-lens="exposure" aria-pressed="true">Activity</button>
+          <button type="button" data-lens="travel" aria-pressed="false">Travel</button>
+          <button type="button" data-lens="indoor" aria-pressed="false">Home</button>
+        </div>
+        <button id="reset-camera" class="reset-camera" type="button" hidden aria-label="Reset city camera" title="Reset camera">↺</button>
+      </div>
+    </div>
+    <p id="scene-instructions" class="scene-instructions" hidden>Drag to orbit</p>
+  </div>
+  <div id="comparison" class="comparison" aria-label="Plan impact"></div>
+</section>
+
+<section id="outlook" class="outlook-section" aria-labelledby="outlook-title">
+  <div class="outlook-head">
+    <div><h2 id="outlook-title">24-hour air outlook</h2><p id="outlook-provenance"></p></div>
+    <a id="outlook-source" href="https://open-meteo.com/en/docs/air-quality-api" hidden>Open-Meteo / CAMS ↗</a>
+  </div>
+  <p class="outlook-empty" id="outlook-empty" hidden></p>
+  <div id="outlook-display" hidden>
+    <div class="outlook-interaction">
+      <div class="outlook-selection" aria-live="polite" aria-atomic="true">
+        <p id="outlook-time" class="metric-head"></p>
+        <p id="outlook-value" class="outlook-value"></p>
+        <p id="outlook-difference" class="outlook-difference"></p>
+      </div>
+      <div class="outlook-plot">
+        <div class="outlook-chart" aria-hidden="true">
+          <div class="outlook-axis" id="outlook-axis"></div>
+          <div class="outlook-bars" id="outlook-bars"></div>
+          <div class="outlook-ticks" id="outlook-ticks"></div>
+        </div>
+        <label for="outlook-hour">Explore another hour <span>IST</span></label>
+        <input id="outlook-hour" type="range" min="0" max="23" step="1" value="0">
+      </div>
+    </div>
+    <details class="outlook-table">
+      <summary>View hourly values</summary>
+      <table>
+        <thead><tr><th scope="col">Time (IST)</th><th scope="col">PM2.5 (µg/m³)</th></tr></thead>
+        <tbody id="outlook-rows"></tbody>
+      </table>
+    </details>
+  </div>
+</section>
+
+<section id="planner" class="planner-section" aria-labelledby="planner-title">
+  <div class="section-heading"><h2 id="planner-title">Plan the day<span>.</span></h2><p>Set your routine, then adjust it when plans change.</p></div>
+  <div class="workspace">
+    <section class="panel inputs" aria-labelledby="setup">
+      <h3 id="setup">Your routine</h3>
+      <form id="profile">
+        <label for="city">Location</label>
+        <select id="city" name="city"><option>Delhi</option><option>Noida</option><option>Gurugram</option><option>Ghaziabad</option><option>Faridabad</option><option>Lucknow</option><option>Mumbai</option><option>Bengaluru</option></select>
+        <label for="source">Air data</label>
+        <select id="source" name="source"><option value="demo">Severe-smog demo</option><option value="manual">Enter a CPCB AQI reading</option><option value="model">Current regional PM2.5 estimate</option></select>
+        <div id="manual" hidden><label for="aqi">CPCB AQI (0–500)</label><input id="aqi" name="aqi" type="number" min="0" max="500" step="1" disabled><label for="station">Monitoring station</label><input id="station" name="station" maxlength="60" disabled><label for="observed">Reading time (IST)</label><input id="observed" name="observed" type="datetime-local" disabled><a class="small" href="https://airquality.cpcb.gov.in/AQI_India/" target="_blank" rel="noopener noreferrer">Find a reading on CPCB →</a></div>
+        <label for="audience">Planning for</label>
+        <select id="audience" name="audience"><option value="family">Family with a school-age child</option><option value="adult">Adult household</option><option value="older">Household with an older adult</option><option value="school">School group</option><option value="community">Apartment community</option></select>
+        <div class="two"><div><label for="minutes">Outdoor exercise (min)</label><input type="number" id="minutes" name="minutes" min="0" max="300" value="45" required></div><div><label for="travel">Essential travel</label><select id="travel" name="travel"><option value="car">Car</option><option value="bus">Bus or metro</option><option value="walk">Walk or cycle</option><option value="none">None</option></select></div></div>
+        <fieldset><legend>What’s available?</legend>
+          <label class="check"><input type="checkbox" name="indoor" checked> Suitable indoor exercise space</label>
+          <label class="check"><input type="checkbox" name="shareRide" checked> Another household can share a trip</label>
+          <label class="check"><input type="checkbox" name="filter"> Portable particle filter</label>
+        </fieldset>
+        <button class="primary" type="submit">Build my plan <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+    <section class="results" aria-labelledby="results-title">
+      <div class="results-head"><div><h3 id="results-title">Today’s actions</h3><p class="status" id="status" role="status"></p></div><button id="copy" class="secondary" type="button" disabled>Copy advisory</button></div>
+      <div id="actions" aria-busy="false"></div>
+      <section class="refine panel" aria-labelledby="refine-title">
+        <h3 id="refine-title">Something changed?</h3>
+        <div class="chips"><button type="button" data-change="noRide">We can’t share a ride</button><button type="button" data-change="noSpace">No indoor space</button><button type="button" data-change="lowCost">Keep it free</button></div>
+        <form id="refine"><label for="note">Ask the assistant to adapt the plan</label><p class="small note" id="note-help">Only this follow-up is sent to Gemini when AI is enabled. Leave out names and medical details.</p><div class="refine-row"><input id="note" name="note" maxlength="240" aria-describedby="note-help" placeholder="e.g. Our indoor sports hall is closed" required><button class="secondary" type="submit">Adapt plan</button></div></form>
+        <div id="active-constraints" class="active-constraints" hidden>
+          <p class="metric-head">Active changes</p>
+          <div id="constraint-list" class="constraint-list" role="group" aria-label="Remove active changes"></div>
+        </div>
+        <section id="plan-revision" class="plan-revision" aria-labelledby="revision-title" hidden>
+          <div class="revision-header">
+            <div><h4 id="revision-title">What changed</h4><p id="revision-provenance"></p></div>
+            <button id="undo-revision" type="button" class="secondary" hidden>Undo last change</button>
+          </div>
+          <div id="revision-outcomes" role="status" aria-atomic="true"></div>
+        </section>
+      </section>
+    </section>
+  </div>
+</section>
+
+<section id="travel-comparison" class="travel-comparison" aria-labelledby="travel-title">
+  <div class="section-heading">
+    <h2 id="travel-title">Compare travel<span>.</span></h2>
+    <p id="travel-context"></p>
+  </div>
+  <div class="travel-comparison-panel">
+    <div class="travel-settings">
+      <div>
+        <label for="travel-reference">Compare against</label>
+        <select id="travel-reference">
+          <option value="car">Separate private-car trip</option>
+          <option value="bus">Bus or metro</option>
+          <option value="walk">Walk or cycle</option>
+          <option value="none">No essential trip</option>
+        </select>
+      </div>
+      <div>
+        <label for="travel-distance">Private-car round-trip distance (km, optional)</label>
+        <input id="travel-distance" type="number" min="0.1" max="500" step="0.1" inputmode="decimal" placeholder="Enter kilometres">
+      </div>
+    </div>
+    <p class="travel-assumption">Counts one round trip on the option you choose. A private-car trip is avoided only if the new option replaces the entire drive. Walking or cycling changes how much time you spend outdoors.</p>
+    <div id="travel-options" class="travel-options"></div>
+    <footer class="travel-footer"><p id="travel-update" role="status" tabindex="-1"></p><a href="https://ncdc.mohfw.gov.in/wp-content/uploads/2025/11/Ministrys-DO-dated-01.11.2025.pdf">NCDC air pollution guidance</a></footer>
+  </div>
+</section>
+
+<section id="indoor-room" class="indoor-room" aria-labelledby="indoor-title">
+  <div class="section-heading">
+    <h2 id="indoor-title">Inside your room<span>.</span></h2>
+    <p id="indoor-plan-status"></p>
+  </div>
+  <div class="indoor-grid">
+    <section class="room-controls panel" aria-labelledby="room-controls-title">
+      <h3 id="room-controls-title">Room and purifier</h3>
+      <form id="room-form">
+        <div class="room-inputs">
+          <div><label for="room-length">Length (m)</label><input id="room-length" name="length" type="number" min="0.1" max="40" step="0.1" value="4" required></div>
+          <div><label for="room-width">Width (m)</label><input id="room-width" name="width" type="number" min="0.1" max="40" step="0.1" value="3" required></div>
+          <div><label for="room-height">Ceiling height (m)</label><input id="room-height" name="height" type="number" min="0.1" max="15" step="0.1" value="2.8" required></div>
+        </div>
+        <div class="room-cadr">
+          <div><label for="room-cadr">Particle CADR</label><input id="room-cadr" name="cadr" type="number" min="0.1" max="5000" step="0.1" placeholder="From the product label" aria-describedby="cadr-help"></div>
+          <div><label for="room-unit">Rating unit</label><select id="room-unit" name="unit"><option value="metric">m³/h</option><option value="cfm">cfm</option></select></div>
+        </div>
+        <p id="cadr-help" class="room-help">Clean air delivery rate for particles, ideally the smoke CADR if listed. Use the rating for the speed you plan to run.</p>
+        <button id="room-example" type="button" class="secondary">Try a 220 m³/h example</button>
+      </form>
+      <div class="indoor-plan-controls">
+        <button id="indoor-use-filter" type="button" class="primary" disabled>Use my purifier <span aria-hidden="true">→</span></button>
+        <button id="indoor-low-cost" type="button" class="secondary" disabled>Choose no-cost action</button>
+      </div>
+      <p id="indoor-update" class="status" role="status" tabindex="-1"></p>
+    </section>
+    <section class="room-result" aria-label="Rated filtration results">
+      <div class="room-scene">
+        <p class="metric-head">Room diagram · illustrative</p>
+        <canvas id="room-diagram" aria-hidden="true"></canvas>
+      </div>
+      <div class="room-numbers" aria-live="polite" aria-atomic="true">
+        <div><p class="metric-head">Room volume</p><p id="room-volume" class="room-number">—</p></div>
+        <div><p class="metric-head">Equivalent air changes</p><p id="room-rate" class="room-number">—</p></div>
+        <p id="room-formula"></p>
+      </div>
+      <p class="room-method">This is the purifier’s rated particle clean-air delivery divided by room volume. Actual indoor conditions also depend on air mixing, leakage, filter condition, and ongoing pollution sources.</p>
+    </section>
+  </div>
+  <div class="room-sources">
+    <div><h3>Reduce smoke at the source</h3><p>Skip incense and mosquito coils indoors. Keep tobacco smoke outside.</p></div>
+    <div><h3>Clean without raising dust</h3><p>Use a damp cloth or mop on dusty surfaces.</p></div>
+    <div class="room-source-links">
+      <a href="https://www.epa.gov/indoor-air-quality-iaq/air-cleaners-and-air-filters-home">EPA filter sizing guidance</a>
+      <a href="https://ncdc.mohfw.gov.in/uploads/pdf/Enclosure%201.%20DO%20letter%20from%20Secretary%2C%20DoHFW%20to%20CS_AP%20Advisory_2025.pdf">NCDC household guidance</a>
+    </div>
+  </div>
+</section>
+
+<section id="community" class="community-section" aria-labelledby="community-title">
+  <div class="section-heading">
+    <h2 id="community-title">Share the plan<span>.</span></h2>
+    <p>Make a notice for a school, family chat, or housing society.</p>
+  </div>
+  <div class="community-grid">
+    <div class="panel community-controls">
+      <h3>Community notice</h3>
+      <label for="notice-recipient">Send to</label>
+      <select id="notice-recipient">
+        <option value="families">Family group</option>
+        <option value="school">School group</option>
+        <option value="housing">Housing society</option>
+      </select>
+      <div class="pickup-controls">
+        <label for="pickup-pairs">Agreed pickup pairs</label>
+        <input id="pickup-pairs" type="number" min="0" max="40" step="1" value="0" aria-describedby="pickup-explanation" disabled>
+        <div id="pickup-pairing" class="pickup-pairing" aria-hidden="true"></div>
+        <p id="pickup-tally" class="pickup-tally" aria-live="polite">0 trips counted</p>
+        <p id="pickup-explanation" class="small">Each pair is two households sharing one pickup.</p>
+      </div>
+      <div class="notice-buttons">
+        <button id="copy-notice" type="button" class="primary" disabled>Copy notice <span aria-hidden="true">→</span></button>
+        <button id="save-notice" type="button" class="secondary" disabled>Download image</button>
+      </div>
+      <p id="notice-status" class="status" role="status"></p>
+    </div>
+    <article id="notice-preview" class="notice-sheet" aria-label="Community notice preview">
+      <p class="status">Build a plan to preview the notice.</p>
+    </article>
+  </div>
+</section>
+
+<details id="sources"><summary>Sources and how we calculate impact</summary>
+<ul><li><a href="https://airquality.cpcb.gov.in/AQI_India/">CPCB National Air Quality Index</a> for India’s AQI scale and station readings.</li>
+<li><a href="https://ncdc.mohfw.gov.in/wp-content/uploads/2025/11/Ministrys-DO-dated-01.11.2025.pdf">India’s National Centre for Disease Control air pollution advisory</a> for activity and indoor smoke guidance.</li>
+<li><a href="https://www.epa.gov/indoor-air-quality-iaq/air-cleaners-and-air-filters-home">EPA guide to home air filtration</a> for portable filters and room sizing.</li>
+<li><a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo / CAMS</a> provides regional model estimates in model mode.</li></ul>
+<p>The city model illustrates choices in a fictional neighbourhood. Outdoor minutes come from your exercise plan. An avoided round trip assumes two households would otherwise drive separately. Street paths and particles are illustrative.</p>
+</details>
+</main>
+<footer>Smogwise <span>PromptWars Virtual · Challenge 06</span></footer>
+</body>
+</html>
