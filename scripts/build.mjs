@@ -36,14 +36,21 @@ assets['/three-license.txt'] = {
   type:'text/plain; charset=utf-8',
   body:await readFile(new URL('node_modules/three/LICENSE',root),'utf8'),
 };
-const directory = new URL('dist/server/',root);
-await mkdir(directory,{recursive:true});
-await writeFile(new URL('assets.js',directory),'export default ' + JSON.stringify(assets) + ';\n');
-for (const component of ['handler','planner','gemini','outlook']) {
-  const source = await readFile(new URL('src/' + component + '.mjs',root),'utf8');
-  await writeFile(new URL(component + '.mjs',directory),source);
-}
-await writeFile(new URL('index.js',directory),`import {createHandler} from './handler.mjs';
+if (process.argv.includes('--vercel')) {
+  const directory = new URL('public/',root);
+  await mkdir(directory,{recursive:true});
+  await Promise.all(Object.entries(assets).map(([route,{body}]) =>
+    writeFile(new URL(route === '/' ? 'index.html' : route.slice(1),directory),body)));
+} else {
+  const directory = new URL('dist/server/',root);
+  await mkdir(directory,{recursive:true});
+  await writeFile(new URL('assets.js',directory),'export default ' + JSON.stringify(assets) + ';\n');
+  for (const component of ['handler','planner','gemini','outlook']) {
+    const source = await readFile(new URL('src/' + component + '.mjs',root),'utf8');
+    await writeFile(new URL(component + '.mjs',directory),source);
+  }
+  await writeFile(new URL('index.js',directory),`import {createHandler} from './handler.mjs';
 import assets from './assets.js';
 export default {fetch: createHandler(assets)};
 `);
+}

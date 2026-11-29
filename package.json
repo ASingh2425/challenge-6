@@ -10,7 +10,8 @@
     "build": "node scripts/build.mjs",
     "start": "node --env-file-if-exists=.env scripts/serve.mjs",
     "test": "node --test",
-    "dev": "node scripts/build.mjs && node --env-file-if-exists=.env scripts/serve.mjs"
+    "dev": "node scripts/build.mjs && node --env-file-if-exists=.env scripts/serve.mjs",
+    "build:vercel": "node scripts/build.mjs --vercel"
   },
   "dependencies": {
     "three": "0.183.2"

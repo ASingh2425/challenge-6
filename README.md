@@ -15,6 +15,10 @@ npm start
 
 Open http://localhost:8787. To enable Gemini, copy `.env.example` to `.env` and set `GEMINI_API_KEY` on the server. For hosting, set the same name as a runtime secret. Use a restricted API key and project quota for a public demo. The Node server can run on any host that provides Node.js and outbound HTTPS. The build also emits a Worker entry point at `dist/server/index.js`.
 
+## Deploy to Vercel
+
+Import this repository as a Vercel project and use its repository root. The checked-in configuration builds the frontend into `public/` and deploys `/api/plan` as a Node.js Function. Set `GEMINI_API_KEY` as a sensitive variable in the Vercel Production environment and deploy again if you add it after the first build. The demo works with the built-in planner while Gemini is unavailable. Test the production URL while signed out before sharing it with judges.
+
 ## Interactive city view
 
 The Three.js scene shows a fictional neighbourhood with separate activity, transport and home views. The Before and Your plan controls compare the original routine with the selected actions. The city scene uses WebGL 2 where available and an interactive Canvas 2D renderer using the same geometry elsewhere. The impact numbers come from the saved plan and remain readable without either renderer. Animation pauses off-screen and honours reduced motion.
@@ -59,7 +63,7 @@ For a recording that also shows the configured Gemini integration:
 
 
 1. Open the Delhi severe-smog demo. Show the 45-minute outdoor activity and the shared-pickup trip.
-2. Switch to Travel and compare Before with Your plan. Then type “The recreation centre is unavailable.” With a configured API key, look for **Adapted with Gemini** and show how the activity recommendation changes.
+2. Switch to Travel and compare Before with Your plan. Then type “The recreation centre is unavailable.” With a configured API key, look for **Interpreted with Gemini** and show how the activity recommendation changes.
 3. Select **We can’t share a ride** and show the recommendation to avoid idling. Check that the avoided-trip claim disappears.
 4. Select **Apartment community**, generate a fresh plan and copy the advisory.
 5. Show the source and methods panel. Explain why the tool displays station AQI and modeled PM2.5 separately.
